@@ -5,48 +5,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Waliin Ijaari: group tower game</title>
 <style>
-:root{--bg:#faf9f5;--card:#fff;--text:#1f1e1d;--muted:#6f6d66;--line:#e8e6dc;--accent:#b5573a}
+:root{--bg:#faf6f0;--card:#fff;--text:#231f1c;--muted:#756d65;--line:#ece3d8;--accent:#b5573a;--accent2:#e0825a;--shadow:0 10px 30px #6b3a2014}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1d1b;--card:#2b2825;--text:#f6f1ea;--muted:#b3aaa0;--line:#423d37;--shadow:0 10px 30px #0005}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:420px;margin:0 auto;padding:12px}
-h1{font:600 1.7rem Georgia,serif;text-align:center;margin:12px 0 4px}
-p{margin:6px 0}.muted{color:var(--muted);text-align:center;font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-input,button{font:inherit;border-radius:10px;padding:11px 14px;width:100%;margin:4px 0;border:1px solid var(--line)}
-button{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer}
-button.quiet{background:var(--card);color:var(--text);border:1px solid var(--line)}
-button:disabled{opacity:.5}
-canvas{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#efeee8;border-radius:14px;touch-action:none;user-select:none}
+body{margin:0;min-height:100dvh;font-family:system-ui,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(circle at 50% -10%,#e0825a38,transparent 55%),var(--bg)}
+main{max-width:440px;margin:0 auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:8px 0}
+.logo{width:56px;height:56px;filter:drop-shadow(0 8px 14px #a9502f55)}
+h1{font:700 2rem Georgia,serif;margin:4px 0;letter-spacing:-.02em}
+h2{font:600 1.1rem Georgia,serif;margin:0 0 6px}
+p{margin:4px 0}.muted{color:var(--muted);text-align:center;font-size:.92rem}
+#status:empty{display:none}#status{background:var(--card);border:1px solid var(--accent2);border-radius:12px;padding:10px;margin:8px 0;color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;box-shadow:var(--shadow)}
+input,button{font:inherit;width:100%;min-height:48px;border-radius:14px;padding:11px 14px;margin:5px 0}
+input{border:2px solid var(--line);background:var(--bg);color:var(--text);text-align:center}
+input:focus,button:focus-visible{outline:3px solid var(--accent2);outline-offset:1px}
+button{border:0;font-weight:700;color:#fff;background:linear-gradient(135deg,#c4643f,#a3482b);box-shadow:0 6px 14px #a9502f40;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.97)}button:disabled{opacity:.55;cursor:default}
+button.quiet{background:var(--card);color:var(--text);border:2px solid var(--line);box-shadow:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;margin:8px 0}
+.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+#roomCode{display:block;font:800 2rem ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--accent);margin:2px 0 8px}
+canvas{display:block;width:min(100%,calc(66dvh * .75));aspect-ratio:3/4;margin:0 auto;border-radius:22px;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-li:first-child{border:0}li b{overflow-wrap:anywhere}
-.bar{height:5px;background:var(--accent);border-radius:3px;margin-top:4px}
+li{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;margin-top:6px;border:1px solid var(--line)}
+li.me{border:2px solid var(--accent2);background:#e0825a14}
+.avatar{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.who{flex:1;min-width:0}.who b{display:block;overflow-wrap:anywhere}
+.who small{color:var(--muted)}
+.track{height:7px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#e0825a,#b5573a);transition:width .25s}
+.score{text-align:right;font:800 1.4rem ui-monospace,Consolas,monospace}
+.score small{display:block;font:600 .75rem system-ui;color:var(--muted)}
+li.out{opacity:.6}
 [hidden]{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:12px}
 footer a{color:var(--accent)}
+@media(max-width:819px){main.playing .logo,main.playing header p{display:none}main.playing h1{font-size:1.3rem}}
+@media(min-width:820px){
+ main.playing{max-width:880px}
+ #room{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}
+ canvas{grid-column:1;grid-row:1/span 3;width:min(100%,calc(78dvh * .75))}
+ #lobby,#board,#leave{grid-column:2}#lobby,#board{margin-top:0}
+}
+@media(max-height:500px) and (orientation:landscape){canvas{width:min(100%,calc(92dvh * .75))}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Waliin Ijaari</h1>
-  <p class="muted">Build towers together. Tallest tower wins.</p>
+  <header>
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#b5573a"/><g fill="#fffaf5"><rect x="12" y="43" width="40" height="10" rx="3"/><rect x="17" y="31" width="33" height="10" rx="3" opacity=".88"/><rect x="21" y="19" width="26" height="10" rx="3" opacity=".75"/><rect x="28" y="8" width="20" height="8" rx="3" fill="#ffd9a8"/></g></svg>
+    <h1>Waliin Ijaari</h1>
+    <p class="muted">Build together. Tallest tower wins.</p>
+  </header>
   <p class="muted" id="status" role="status"></p>
 
   <section id="home" class="card">
     <input id="name" maxlength="16" placeholder="Your name" aria-label="Your name">
     <button id="create">Create a room</button>
+    <div class="or">or join a friend</div>
     <input id="code" maxlength="6" placeholder="Room code" aria-label="Room code" autocapitalize="characters">
     <button id="join" class="quiet">Join a friend</button>
   </section>
 
   <section id="room" hidden>
     <div class="card" id="lobby">
-      <p class="muted">Room <b id="roomCode"></b></p>
+      <p class="muted">Room code</p><b id="roomCode" class="muted"></b>
       <button id="invite">Invite friends</button>
       <button id="start">Start round</button>
     </div>
     <canvas id="game" width="360" height="480" aria-label="Tower game. Tap or press space to drop a block."></canvas>
-    <div class="card"><ul id="players" aria-live="polite"></ul></div>
+    <div class="card" id="board"><h2>Players <span id="count"></span></h2><ul id="players" aria-live="polite"></ul></div>
     <button id="leave" class="quiet">Leave room</button>
   </section>
   <footer>By <b>Sanyii</b><br><a href="mailto:sayseedamsalu@gmail.com">sayseedamsalu@gmail.com</a></footer>
@@ -205,11 +234,11 @@ function leave() {
   if (old) { old.removeAllListeners(); setTimeout(() => old.destroy(), 100); }
   isHost = false; game.live = false;
   room = { phase: "lobby", round: 0, players: [] };
-  $("room").hidden = true; $("home").hidden = false; busy(false); status("");
+  $("room").hidden = true; $("home").hidden = false; document.querySelector("main").classList.remove("playing"); busy(false); status("");
 }
 
 function enterRoom() {
-  $("home").hidden = true; $("room").hidden = false;
+  $("home").hidden = true; $("room").hidden = false; document.querySelector("main").classList.add("playing");
   $("roomCode").textContent = code;
   try { localStorage.setItem("name", $("name").value); } catch {}
   status(""); resetTower(); render();
@@ -234,7 +263,11 @@ const me = () => room.players.find(p => p.id === myId);
 
 // ---------- the game ----------
 const canvas = $("game"), ctx = canvas.getContext("2d");
-const colors = ["#17202b", "#b5573a", "#3a4654", "#d97757", "#516072"];
+const colors = [["#e0825a","#b5573a"],["#f2b35d","#d18a2c"],["#6fa68a","#47806a"],["#7c93c3","#566b9c"],["#b885b0","#8f5d88"]];
+const scale = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = 360 * scale; canvas.height = 480 * scale;
+let sparks = [];
+const stars = Array.from({ length: 36 }, (_, i) => [(i * 97) % 360, (i * 53) % 300]);
 const game = { live: false, stack: [], x: LEFT, w: BASE_W, dir: 1, combo: 0, startAt: 0 };
 
 function resetTower() {
@@ -258,6 +291,10 @@ function drop() {
     if (game.combo >= 3 && w < BASE_W) { const g = Math.min(BASE_W, w + 5); x = Math.max(LEFT, Math.min(RIGHT - g, x - (g - w) / 2)); w = g; }
   } else game.combo = 0;
   game.stack.push({ x, w });
+  if (game.combo) {
+    const y = 440 - (game.stack.length - 1) * H + Math.max(0, game.stack.length - 13) * H;
+    for (let i = 0; i < 18; i++) sparks.push({ x: x + Math.random() * w, y, vx: (Math.random() - .5) * 120, vy: -30 - Math.random() * 130, life: .7 });
+  }
   game.w = w;
   game.dir = game.stack.length % 2 ? 1 : -1;
   game.x = game.dir > 0 ? LEFT : RIGHT - w;
@@ -273,21 +310,53 @@ function frame(now) {
     if (game.x >= RIGHT - game.w) { game.x = RIGHT - game.w; game.dir = -1; }
     if (game.x <= LEFT) { game.x = LEFT; game.dir = 1; }
   }
-  ctx.clearRect(0, 0, 360, 480);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  const night = Math.min(1, floors / 40), mix = (a, b) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * night)) + ")";
+  const sky = ctx.createLinearGradient(0, 0, 0, 480);
+  sky.addColorStop(0, mix([255, 214, 170], [28, 30, 62])); sky.addColorStop(1, mix([255, 243, 228], [110, 82, 120]));
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, 360, 480);
+  ctx.fillStyle = "rgba(255,255,255," + night * .8 + ")";
+  stars.forEach(s => ctx.fillRect(s[0], s[1], 2, 2));
   const lift = Math.max(0, floors - 12) * H;
-  const block = (b, i) => { ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(b.x, 440 - i * H + lift, b.w, H - 2); };
+  ctx.fillStyle = "rgba(255,250,235,.8)"; ctx.beginPath(); ctx.arc(300, 110 + Math.min(60, lift * .2), 24, 0, 7); ctx.fill();
+  ctx.fillStyle = mix([214, 164, 134], [55, 45, 70]);
+  for (let i = 0; i < 9; i++) ctx.fillRect(i * 42, 400 - (i * 37) % 60 + lift * .35, 34, 500);
+  ctx.fillStyle = mix([150, 98, 76], [40, 32, 45]); ctx.fillRect(0, 458 + lift, 360, 30);
+  const block = (b, i) => {
+    const [top, front] = colors[i % colors.length], y = 440 - i * H + lift;
+    if (y > 500) return;
+    ctx.fillStyle = top; ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x + 7, y - 7); ctx.lineTo(b.x + b.w + 7, y - 7); ctx.lineTo(b.x + b.w, y); ctx.fill();
+    ctx.fillStyle = "#0003"; ctx.beginPath(); ctx.moveTo(b.x + b.w, y); ctx.lineTo(b.x + b.w + 7, y - 7); ctx.lineTo(b.x + b.w + 7, y + H - 8); ctx.lineTo(b.x + b.w, y + H - 1); ctx.fill();
+    ctx.fillStyle = front; ctx.fillRect(b.x, y, b.w, H - 1);
+    ctx.fillStyle = "#fff5"; ctx.fillRect(b.x, y, b.w, 2);
+  };
   game.stack.forEach(block);
   if (game.live) block({ x: game.x, w: game.w }, floors + 1);
-  ctx.fillStyle = "#1f1e1d"; ctx.textAlign = "center";
-  ctx.font = "600 22px system-ui";
-  ctx.fillText(floors + (floors === 1 ? " floor" : " floors") + (game.combo > 1 ? "  ×" + game.combo : ""), 180, 34);
-  ctx.font = "600 18px system-ui";
+  sparks = sparks.filter(p => (p.life -= dt) > 0);
+  sparks.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; ctx.globalAlpha = p.life; ctx.fillStyle = "#fff3b0"; ctx.fillRect(p.x, p.y, 4, 4); });
+  ctx.globalAlpha = 1;
+  const pill = (text, y, font) => {
+    if (!text) return;
+    ctx.font = font; ctx.textAlign = "center";
+    const w = Math.min(340, ctx.measureText(text).width + 28);
+    ctx.fillStyle = "#fffaf5e8"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(180 - w / 2, y - 23, w, 34, 17) : ctx.rect(180 - w / 2, y - 23, w, 34); ctx.fill();
+    ctx.fillStyle = "#3a241b"; ctx.fillText(text, 180, y, w - 18);
+  };
+  pill(floors + (floors === 1 ? " floor" : " floors") + (game.combo > 1 ? "  ✨ ×" + game.combo : ""), 36, "800 20px system-ui");
   let note = "";
   if (game.live && now < game.startAt) note = "Get ready… " + Math.ceil((game.startAt - now) / 1000);
   else if (room.phase === "lobby") note = isHost ? "Invite friends, then start" : "Waiting for the host";
-  else if (room.phase === "results") note = winnerText();
+  else if (room.phase === "results") note = "🏆 " + winnerText();
   else if (!game.live) note = me() && me().alive ? "" : "Watching until the round ends";
-  ctx.fillText(note, 180, 70, 340);
+  else if (floors < 1) note = "Tap to drop";
+  pill(note, 82, "700 16px system-ui");
+  if (room.phase === "playing") { // rivals stay visible on small screens
+    ctx.textAlign = "left"; ctx.font = "700 12px system-ui";
+    room.players.filter(p => p.id !== myId).sort((a, b) => b.floors - a.floors).slice(0, 3).forEach((p, i) => {
+      ctx.fillStyle = "#fffaf5d0"; ctx.fillRect(8, 104 + i * 22, 112, 18);
+      ctx.fillStyle = "#3a241b"; ctx.fillText((p.alive ? "▲ " : "✕ ") + p.floors + "  " + p.name, 13, 117 + i * 22, 104);
+    });
+  }
   requestAnimationFrame(frame);
 }
 
@@ -300,15 +369,23 @@ function winnerText() {
 function render() {
   const sorted = [...room.players].sort((a, b) => b.floors - a.floors || b.wins - a.wins);
   const top = Math.max(1, sorted[0] ? sorted[0].floors : 1);
-  $("players").replaceChildren(...sorted.map(p => {
-    const li = document.createElement("li"), left = document.createElement("div"), name = document.createElement("b"), right = document.createElement("span"), bar = document.createElement("div");
-    name.textContent = p.name + (p.id === myId ? " (you)" : "");
-    bar.className = "bar"; bar.style.width = (100 * p.floors / top) + "%";
-    left.style.flex = 1; left.append(name, bar);
-    right.textContent = (room.phase === "playing" ? (p.alive ? "▲ " : "✕ ") : "") + p.floors + (p.floors === 1 ? " floor · " : " floors · ") + p.wins + (p.wins === 1 ? " win" : " wins");
-    li.append(left, right);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const hues = [14, 36, 150, 220, 310, 265, 185, 345];
+  $("players").replaceChildren(...sorted.map((p, i) => {
+    const out = room.phase === "playing" && !p.alive;
+    const li = el("li", (p.id === myId ? "me " : "") + (out ? "out" : ""));
+    const avatar = el("span", "avatar", Array.from(p.name)[0].toUpperCase());
+    avatar.style.background = "hsl(" + hues[room.players.indexOf(p) % 8] + " 48% 42%)";
+    const who = el("div", "who"), track = el("div", "track"), bar = el("div", "bar");
+    bar.style.width = (100 * p.floors / top) + "%"; track.append(bar);
+    const medal = p.floors && room.phase !== "lobby" ? (["🥇 ", "🥈 ", "🥉 "][i] || "") : "";
+    const state = room.phase === "playing" ? (p.alive ? "Building" : "Out") : p.wins + (p.wins === 1 ? " win" : " wins");
+    who.append(el("b", "", medal + p.name + (p.id === myId ? " (you)" : "")), el("small", "", state), track);
+    const score = el("div", "score", p.floors); score.append(el("small", "", p.floors === 1 ? "floor" : "floors"));
+    li.append(avatar, who, score);
     return li;
   }));
+  $("count").textContent = "(" + room.players.length + "/" + MAX_PLAYERS + ")";
   $("start").hidden = !isHost;
   $("start").disabled = room.phase === "playing";
   $("start").textContent = room.round ? "Play again" : "Start round";
