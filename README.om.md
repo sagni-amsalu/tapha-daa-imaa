@@ -5,8 +5,12 @@
 Tapha gamoo ijaaruu garee, bilbilaa fi kompiitara irratti taphatamu.
 Hundi yeroo tokkotti ijaaru; kan gamoo dheeraa ijaare ni mo'ata.
 
+## ▶ [Amma biraawzarii keessatti taphadhu](https://sagni-amsalu.github.io/tapha-daa-imaa/)
+
+![Waliin Ijaari](screenshot.png)
+
 ## Taphachuu
-Liinkii GitHub Pages kanaa biraawzarii keessatti bani. Waan fe'amu (install) hin qabu.
+[Tapha kana](https://sagni-amsalu.github.io/tapha-daa-imaa/) biraawzarii keessatti bani. Waan fe'amu (install) hin qabu.
 
 ## Waan si barbaachisu
 - Taphataa hundaaf intarneetii

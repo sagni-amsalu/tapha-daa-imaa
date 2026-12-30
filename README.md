@@ -5,8 +5,12 @@
 A group tower-building game for phones and computers. *Waliin Ijaari* means "building together".
 Everyone builds at the same time, and the tallest tower wins.
 
+## ▶ [Play now in your browser](https://sagni-amsalu.github.io/tapha-daa-imaa/)
+
+![Waliin Ijaari](screenshot.png)
+
 ## Play
-Open this repository's GitHub Pages link in a browser. There is nothing to install.
+Open [the game](https://sagni-amsalu.github.io/tapha-daa-imaa/) in a browser. There is nothing to install.
 
 ## What you need
 - Internet for every player
